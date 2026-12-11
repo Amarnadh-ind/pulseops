@@ -6,8 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
-    "test": "jest",
-    "lint": "eslint . && prettier --check ."
+    "test": "jest --runInBand",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "dotenv": "^16.4.5",
@@ -25,5 +26,12 @@
   },
   "engines": {
     "node": "22"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/tests/setupEnv.js"
+    ],
+    "testTimeout": 60000
   }
 }
