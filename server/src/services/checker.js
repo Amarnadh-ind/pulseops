@@ -14,7 +14,10 @@ const MAX_BODY_BYTES = 1024 * 1024; // 1 MB — we only need the status code, so
 function ssrfLookup(hostname, options, callback) {
   dns.lookup(hostname, options, (err, address, family) => {
     if (err) return callback(err);
-    if (!config.ALLOW_PRIVATE_TARGETS && isPrivateIp(address)) {
+    // Node 20+ asks for ALL addresses (options.all), so `address` can be an array of
+    // { address, family }. Normalise to a list and block if ANY address is private.
+    const addresses = Array.isArray(address) ? address : [{ address, family }];
+    if (!config.ALLOW_PRIVATE_TARGETS && addresses.some((a) => isPrivateIp(a.address))) {
       return callback(new Error(`Blocked private or loopback address for ${hostname}`));
     }
     return callback(null, address, family);
