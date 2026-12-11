@@ -4,8 +4,8 @@ const Incident = require('../models/Incident');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 
-// One response shape everywhere (id instead of _id). uptime24h is filled in once checks exist.
-function toDto(service) {
+// One response shape everywhere (id instead of _id).
+function toDto(service, uptime24h = null) {
   return {
     id: service._id,
     name: service.name,
@@ -14,9 +14,31 @@ function toDto(service) {
     status: service.status,
     lastCheckedAt: service.lastCheckedAt,
     lastResponseTimeMs: service.lastResponseTimeMs,
-    uptime24h: null,
+    uptime24h,
     createdAt: service.createdAt,
   };
+}
+
+// Uptime over the last 24h = passed checks / total checks, rounded to 1 decimal.
+// One aggregation for all the given services; services with no checks in 24h map to null.
+async function uptime24hByServiceId(serviceIds) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const rows = await Check.aggregate([
+    { $match: { serviceId: { $in: serviceIds }, checkedAt: { $gte: since } } },
+    {
+      $group: {
+        _id: '$serviceId',
+        total: { $sum: 1 },
+        passed: { $sum: { $cond: [{ $eq: ['$ok', true] }, 1, 0] } },
+      },
+    },
+  ]);
+
+  const byId = new Map();
+  for (const row of rows) {
+    byId.set(String(row._id), Math.round((row.passed / row.total) * 1000) / 10);
+  }
+  return byId;
 }
 
 async function findServiceOr404(id) {
@@ -32,11 +54,14 @@ const createService = asyncHandler(async (req, res) => {
 
 const listServices = asyncHandler(async (req, res) => {
   const services = await Service.find().sort({ createdAt: -1 });
-  res.json(services.map(toDto));
+  const uptimes = await uptime24hByServiceId(services.map((service) => service._id));
+  res.json(services.map((service) => toDto(service, uptimes.get(String(service._id)) ?? null)));
 });
 
 const getService = asyncHandler(async (req, res) => {
-  res.json(toDto(await findServiceOr404(req.params.id)));
+  const service = await findServiceOr404(req.params.id);
+  const uptimes = await uptime24hByServiceId([service._id]);
+  res.json(toDto(service, uptimes.get(String(service._id)) ?? null));
 });
 
 const deleteService = asyncHandler(async (req, res) => {
