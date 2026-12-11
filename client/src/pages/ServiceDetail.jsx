@@ -98,7 +98,7 @@ export default function ServiceDetail() {
             ) : (
               <ul className="check-list">
                 {checks.map((check) => (
-                  <li key={check._id} className="check-item">
+                  <li key={check.id} className="check-item">
                     <span className={check.ok ? 'check-ok' : 'check-failed'}>
                       {check.ok ? 'Passed' : 'Failed'}
                     </span>

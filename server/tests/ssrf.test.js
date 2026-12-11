@@ -19,6 +19,8 @@ describe('isPrivateIp', () => {
     '::',
     'fd00::1',
     'fe80::1',
+    'fe81::1', // rest of fe80::/10
+    'febf::1', // last address block of fe80::/10
     '::ffff:7f00:1', // hex IPv4-mapped loopback (127.0.0.1)
   ];
 
@@ -34,6 +36,7 @@ describe('isPrivateIp', () => {
     '172.32.0.1', // just above 172.16.0.0/12
     '192.169.0.1',
     '2606:4700:4700::1111', // public IPv6
+    'fec0::1', // just above fe80::/10
     'example.com', // not an IP at all
     '',
     null,

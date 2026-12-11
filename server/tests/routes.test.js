@@ -122,6 +122,9 @@ describe('DELETE /api/services/:id cascade', () => {
     expect(res.body).toHaveLength(2);
     expect(res.body[0].ok).toBe(true);
     expect(String(res.body[0].serviceId)).toBe(String(service._id));
+    expect(res.body[0].id).toMatch(/^[0-9a-fA-F]{24}$/);
+    expect(res.body[0]._id).toBeUndefined();
+    expect(res.body[0].__v).toBeUndefined();
   });
 });
 

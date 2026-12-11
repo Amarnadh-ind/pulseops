@@ -80,7 +80,17 @@ const listChecks = asyncHandler(async (req, res) => {
   const checks = await Check.find({ serviceId: service._id })
     .sort({ checkedAt: -1 })
     .limit(req.query.limit);
-  res.json(checks);
+  res.json(
+    checks.map((check) => ({
+      id: check._id,
+      serviceId: check.serviceId,
+      ok: check.ok,
+      statusCode: check.statusCode,
+      responseTimeMs: check.responseTimeMs,
+      error: check.error,
+      checkedAt: check.checkedAt,
+    })),
+  );
 });
 
 module.exports = { createService, listServices, getService, deleteService, listChecks };

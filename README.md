@@ -106,7 +106,7 @@ On Windows PowerShell use `copy .env.example .env` instead of `cp`.
 
 ```bash
 cd server
-npm test        # 68 tests, uses an in-memory MongoDB, no real database or network needed
+npm test        # 71 tests, uses an in-memory MongoDB, no real database or network needed
 npm run lint
 ```
 
@@ -139,7 +139,5 @@ Full detail (task, how Code0 helped, what I verified, outcome) is in [docs/CODE0
 - No authentication or multi-user support: every visitor sees every service.
 - Only HTTP/HTTPS checks, with no custom headers, expected status codes or body assertions.
 - No alert notifications (email, Slack); incidents are only visible on the dashboard.
-- `isPrivateIp` checks the `fe80` prefix only, so the rest of the IPv6 link-local range `fe80::/10` (fe81 to febf) is not blocked.
-- `GET /api/services/:id/checks` returns raw database fields (`_id`, `__v`) instead of the `id` format used elsewhere.
 - The dashboard refreshes by polling every 15 s, not by live push.
 - Not deployed; run locally with your own MongoDB.

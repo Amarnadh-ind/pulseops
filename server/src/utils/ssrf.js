@@ -38,7 +38,7 @@ function isPrivateIp(ip) {
       addr === '::1' ||
       addr.startsWith('fc') ||
       addr.startsWith('fd') || // unique local
-      addr.startsWith('fe80') // link-local
+      /^fe[89ab][0-9a-f]:/.test(addr) // link-local (fe80::/10 = fe80 to febf)
     );
   }
 
