@@ -70,7 +70,7 @@ A monitoring tool makes requests to user-supplied URLs, so it must not be usable
 - Redirects are not followed.
 - `ALLOW_PRIVATE_TARGETS=true` is a dev-only switch for local demos. It defaults to `false`.
 
-## Setup
+## Setup and run
 
 Requirements: Node 22, a MongoDB connection string (a free MongoDB Atlas M0 cluster works).
 
@@ -118,8 +118,8 @@ Test coverage: service registration and validation, duplicate handling, SSRF rej
 
 I used AI tools for this project and I want to be clear about how:
 
-- **Code0 (VS Code extension)** was the main coding tool. I gave it phased, plan-first tasks: backend skeleton, monitoring core (checker, incidents, scheduler), the React dashboard, and the test suite. I approved each plan before it wrote code. Four to five of these sessions are documented honestly in [docs/CODE0_LOG.md](docs/CODE0_LOG.md), including where it was wrong.
-- **Claude (chat assistant)** was used for planning (the architecture document), for reviewing Code0's output, and for debugging. Bugs it found in review were fixed in the code and re-tested by me.
+- **Code0 (VS Code extension)** was the main coding tool. I gave it phased, plan-first tasks: backend skeleton, monitoring core (checker, incidents, scheduler), the React dashboard, and the test suite. I approved each plan before it wrote code. Five of these sessions are documented honestly in [docs/CODE0_LOG.md](docs/CODE0_LOG.md), including where it was wrong.
+- **Claude (chat assistant)** was used for planning (the architecture document), for reviewing Code0's output, and for debugging. Bugs it found in review were fixed by Claude editing my files directly, and I re-ran the checks and tests myself.
 - Every phase was checked by running it myself: PowerShell requests against the real database, a live down-and-recovery demo, the browser dashboard, and the automated tests.
 
 ## Code0 tasks (summary)
@@ -139,5 +139,6 @@ Full detail (task, how Code0 helped, what I verified, outcome) is in [docs/CODE0
 - No authentication or multi-user support: every visitor sees every service.
 - Only HTTP/HTTPS checks, with no custom headers, expected status codes or body assertions.
 - No alert notifications (email, Slack); incidents are only visible on the dashboard.
+- The checker's up-front private-IP check does not handle bracketed IPv6 addresses such as `[::1]`. Registration already rejects those URLs, so it only matters if a record is inserted directly into the database. The fix is to strip the brackets before the check.
 - The dashboard refreshes by polling every 15 s, not by live push.
 - Not deployed; run locally with your own MongoDB.

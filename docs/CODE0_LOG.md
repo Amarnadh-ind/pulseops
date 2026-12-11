@@ -28,7 +28,7 @@ I also used a separate chat assistant (Claude) to plan and to review Code0's out
 
 **What I verified:** I checked the files on disk instead of trusting the summary, which is how the missing dotfiles showed up. The chat assistant ran a set of automated request checks against the fixed code, and `npm run lint` passed. I then ran the PowerShell test myself against the real Atlas database. All 11 checks gave the expected result: health 200, create 201, duplicate 409, bad URL 400, `localhost` 400, bad id 400, delete 204, get-after-delete 404. I also confirmed `.env` was ignored by git before the first push.
 
-**Outcome:** Working API, pushed to GitHub. The bugs above were found by review and testing, and were fixed by me with the help of the chat assistant, not by Code0.
+**Outcome:** Working API, pushed to GitHub. The bugs above were found by review and testing. The chat assistant (Claude) edited my files to fix them, not Code0, and I re-ran the checks myself afterwards.
 
 ---
 
@@ -42,7 +42,7 @@ I also used a separate chat assistant (Claude) to plan and to review Code0's out
 
 **What I verified:** The chat assistant tested the checker against blocked targets (`localhost`, `127.0.0.1`, the cloud metadata address `169.254.169.254`), a 200, a 500, a redirect (not followed), a refused connection, and a hanging server (timed out at about 5 s). That is how the crash was found. After the fix I ran a live demo myself on the real database: a fake site went from up, to down with exactly one open incident, back to up with the incident resolved and `durationMs: 90081`. I then set `ALLOW_PRIVATE_TARGETS` back to `false`.
 
-**Outcome:** Failure threshold, single incident, and recovery all work end to end. The Node 22 crash was fixed before the merge.
+**Outcome:** Failure threshold, single incident, and recovery all work end to end. The Node 22 crash was fixed before the merge (by the chat assistant editing my files, not by Code0).
 
 ---
 
@@ -62,10 +62,10 @@ I also used a separate chat assistant (Claude) to plan and to review Code0's out
 
 **Task:** Write Jest + Supertest tests using an in-memory MongoDB and the injectable HTTP client, covering registration, SSRF, the checker, incidents, uptime and routes. Only add files under `server/tests` and `server/package.json`.
 
-**How Code0 helped:** It wrote 6 test suites (68 tests) and a fake HTTP client helper. It also reported three weaknesses in the source code and deliberately did not change them.
+**How Code0 helped:** It wrote 6 test suites (68 tests at that point) and a fake HTTP client helper. It also reported three weaknesses in the source code and deliberately did not change them.
 
 **Where Code0 was wrong:** Its own end-of-task check failed because it ran `npm test` from the wrong folder (the repo root has no `package.json`), so the task was flagged as not committed. The tests themselves were fine. Its first lint run also flagged two Prettier formatting problems, which it fixed.
 
 **What I verified:** I ran `npm test` and `npm run lint` in `server/` myself and got 6 of 6 suites and 68 of 68 tests passing, with lint clean. `git status` showed only `server/package.json` and `server/tests/` changed, with nothing in `server/src`.
 
-**Outcome:** Merged to `main`. The three weaknesses Code0 reported are listed under Known Limitations in the README (the `fe80::/10` range, raw database fields in the checks endpoint, and a possible IPv6 bracket gap).
+**Outcome:** Merged to `main`. Afterwards I had two of the three weaknesses Code0 reported fixed (the full `fe80::/10` range, and a clean `id` in the checks response) and added tests for them, which brought the suite to 71 tests. The third (a bracketed IPv6 address such as `[::1]` skips the checker's up-front private-IP check) is listed under Known Limitations in the README.
